@@ -82,7 +82,7 @@ test('un clic fait parler le compagnon', async ($, on) => {
   await ui.unmount()
 })
 
-test('le relais /equipe montre l’agent lancé, même après la fin du tour', async ($, on) => {
+test('le relais /iron-core-relais montre l’agent lancé, même après la fin du tour', async ($, on) => {
   engine(on)
   on('turn.complete', () => ({ text: '' }) as any)
   await $.tool.call({ tool: 'mcp__ccd_session__start_session', title: '3/4 Testeur : favoris' } as any)
@@ -94,7 +94,7 @@ test('le relais /equipe montre l’agent lancé, même après la fin du tour', a
 test('la session d’un agent garde son compagnon', async ($, on) => {
   engine(on)
   on('turn.complete', () => ({ text: '' }) as any)
-  await $.prompt.submit({ text: 'Lis /x/equipe/roles/relecteur.md et suis-le.' } as any)
+  await $.prompt.submit({ text: 'Lis /x/iron-core-relais/roles/relecteur.md et suis-le.' } as any)
   expect(await says($, /NULL-X : ISOLATION/)).toBe(true)
   await $.tool.call({ tool: 'Bash', command: 'ls' })
   expect(await says($, /NULL-X : ISOLATION/)).toBe(true)

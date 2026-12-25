@@ -378,7 +378,7 @@ test('le diagnostic compte ce que l’unité a fait', async ($: any, on: any) =>
   await ui.unmount()
 })
 
-test('relais /equipe : un échange entre deux unités, un faisceau entre leurs portraits', async ($: any, on: any) => {
+test('relais /iron-core-relais : un échange entre deux unités, un faisceau entre leurs portraits', async ($: any, on: any) => {
   engine(on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   await start($, '1/4 Planificateur : favoris')

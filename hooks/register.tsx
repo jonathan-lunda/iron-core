@@ -28,7 +28,7 @@ const CHECK: Record<Role, { sign: string; count: string }> = {
 }
 const JOBS = 8   // relays remembered at once, each with the unit that holds its baton
 const DIAGNOSTIC = 3000   // how long a clicked unit holds the terminal, in milliseconds
-// A relay of /equipe is said from one unit to the next: what the first hands over, what the second takes on.
+// A relay of /iron-core-relais is said from one unit to the next: what the first hands over, what the second takes on.
 const GIVES: Record<Role, string> = {
   planificateur: 'PLAN TRANSMIS',
   codeur: 'PATCH TRANSMIS',
@@ -75,7 +75,7 @@ export function roleOf(tool: string, command: string): Role | null {
   return LOOK.test(command) ? 'planificateur' : 'codeur'
 }
 
-/** The role of a session /equipe starts, read from its title: « 2/4 Codeur : … ». */
+/** The role of a session /iron-core-relais starts, read from its title: « 2/4 Codeur : … ». */
 export function roleOfTitle(title: string): Role | null {
   const word = /^[1-4]\/4\s+(\S+)/.exec(title)?.[1]?.toLowerCase()
   return ROLES.find(role => role === word) ?? null
@@ -201,7 +201,7 @@ async function openPost($: Engine) {
 
 export const register: Register = on => {
   let self: Role | null = null    // this session is one of the four agents
-  let away: Role | null = null    // the agent /equipe has just started in its own pane
+  let away: Role | null = null    // the agent /iron-core-relais has just started in its own pane
   const batons = new Map<string, Role>()   // job by job, the unit deployed last: the next one on that job takes over from it
   let hasFailed = false           // the last check of this turn failed: no cheering over it
   let last: Role = 'planificateur'  // who worked last, and so speaks when the turn ends
