@@ -1,0 +1,5 @@
+{
+  "name": "iron-core",
+  "owner": { "name": "jonathan-lunda" },
+  "plugins": [{ "name": "iron-core", "source": "./" }]
+}

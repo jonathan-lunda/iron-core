@@ -1,0 +1,1 @@
+{ "name": "iron-core", "version": "0.8.0", "description": "Quatre unités mainframe (planificateur, codeur, testeur, relecteur) qui réagissent à la session.", "types": "./types/index.d.ts" }
