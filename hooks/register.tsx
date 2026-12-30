@@ -60,6 +60,8 @@ const WAITS: Record<string, string> = {
 const TESTS = /\b(test|tests|vitest|jest|pytest|playwright|lint|tsc|validate)\b|--check\b/
 /** Checks whose name is also a file name or a plain word: they count only as the command itself, alone or behind a runner. */
 const CHECKERS = /(?:^|[;&|(\n])\s*(?:(?:do|then|time|exec|env|timeout\s+\S+|\w+=\S*)\s+)*(?:\S*\/)?(?:(?:pnpm|npm|npx|yarn|bun|bunx|uv|uvx|poetry|cargo|make|just|turbo|nx|deno|python3?\s+-m)\b(?![^;&|\n]*\s(?:add|install|i|remove|uninstall)\s)[^;&|\n]*?\s(?:[\w@/-]+:)?)?(?:typecheck|e2e|clippy|mypy|ruff\s+check)(?![\w/.-])/
+/** Linters, matched like CHECKERS but behind a launcher only: `npm ls eslint` or `pnpm up eslint` runs no check. */
+const LINTERS = /(?:^|[;&|(\n])\s*(?:(?:do|then|time|exec|env|timeout\s+\S+|\w+=\S*)\s+)*(?:\S*\/)?(?:(?:pnpm|npm|npx|yarn|bun|bunx|make|just|turbo|nx)\s+(?:(?:exec|dlx|x|run|workspace\s+\S+|-[^\s;&|]*(?:\s+(?!(?:add|install|i|remove|rm|uninstall|up|update|upgrade|why|ls|list|info|view)(?!\S))[^-\s;&|][^\s;&|]*)?)\s+)*(?:\S*\/)?)?(?:eslint|go\s+vet|biome\s+check)(?![\w/.-])/
 const REVIEW = /\bgit\b.*\b(diff|show|log|status|blame)\b|\bgh pr\b/
 const LOOK = /^\s*(cat(?!\s*(?:>|<<))|ls|head|tail|grep|rg|find|sed -n|wc|jq|tree|cd|git ls-files|git grep)\b/
 
@@ -78,7 +80,8 @@ export function roleOf(tool: string, command: string): Role | null {
     .replace(/^(?:\s*cd\s+(?:"[^"]*"|'[^']*'|\\[^]|[^\s;&|"'\\])+\s*(?:&&|;|\n)\s*)+(?=\S)/, '')
     .replace(/\bgit(?:\s+-C\s+(?:"[^"]*"|'[^']*'|\\[^]|[^\s;&|"'\\])+)+/g, 'git')
     .replace(/\bgit(?:\s+-c\s+\S+)*\s+commit(?![\w-])(?:"(?:\\[^]|[^"\\])*"|'[^']*'|[^;&|\n"'])*/g, 'git commit')
-  if (TESTS.test(act) || CHECKERS.test(act.replace(/"(?:\\[^]|[^"\\])*"|'[^']*'/g, '""'))) return 'testeur'
+  const bare = act.replace(/"(?:\\[^]|[^"\\])*"|'[^']*'/g, '""')
+  if (TESTS.test(act) || CHECKERS.test(bare) || LINTERS.test(bare)) return 'testeur'
   if (REVIEW.test(act)) return 'relecteur'
   return LOOK.test(act) ? 'planificateur' : 'codeur'
 }

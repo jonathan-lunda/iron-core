@@ -193,6 +193,29 @@ test('une commande allume la bonne unité', async ($, on) => {
     ['cd app\npnpm build', 'VULKAN'],
     ['git -C tests diff', 'NULL-X'],
     ['cd app && git ls-files | grep auth', 'AXIOM'],
+    // Linters: alone, with arguments, by path or behind a launcher.
+    ['eslint', 'AEGIS'],
+    ['go vet ./...', 'AEGIS'],
+    ['biome check', 'AEGIS'],
+    ['cd app && eslint src --max-warnings 0', 'AEGIS'],
+    ['node_modules/.bin/eslint .', 'AEGIS'],
+    ['npx eslint .', 'AEGIS'],
+    ['npx --yes @biomejs/biome check .', 'AEGIS'],
+    ['pnpm exec biome check src', 'AEGIS'],
+    ['pnpm --filter web eslint .', 'AEGIS'],
+    ['make eslint', 'AEGIS'],
+    ['turbo run eslint', 'AEGIS'],
+    // Installing or querying the package, reading its name, formatting and building are not checks.
+    ['pnpm add -D eslint', 'VULKAN'],
+    ['pnpm -w add -D eslint', 'VULKAN'],
+    ['npm i -D eslint', 'VULKAN'],
+    ['pnpm up eslint', 'VULKAN'],
+    ['npm ls eslint', 'VULKAN'],
+    ['cat eslint.config.js', 'AXIOM'],
+    ['grep -rn eslint package.json', 'AXIOM'],
+    ['grep -rn "go vet" Makefile', 'AXIOM'],
+    ['biome format --write .', 'VULKAN'],
+    ['go build ./...', 'VULKAN'],
   ]
   for (const [command, unit] of cases) {
     // Another unit first, so that a command which lights nothing cannot pass.
