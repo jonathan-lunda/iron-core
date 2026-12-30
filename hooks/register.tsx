@@ -58,8 +58,10 @@ const WAITS: Record<string, string> = {
 }
 
 const TESTS = /\b(test|tests|vitest|jest|pytest|playwright|lint|tsc|validate)\b|--check\b/
+/** Checks whose name is also a file name or a plain word: they count only as the command itself, alone or behind a runner. */
+const CHECKERS = /(?:^|[;&|(\n])\s*(?:(?:do|then|time|exec|env|timeout\s+\S+|\w+=\S*)\s+)*(?:\S*\/)?(?:(?:pnpm|npm|npx|yarn|bun|bunx|uv|uvx|poetry|cargo|make|just|turbo|nx|deno|python3?\s+-m)\b(?![^;&|\n]*\s(?:add|install|i|remove|uninstall)\s)[^;&|\n]*?\s(?:[\w@/-]+:)?)?(?:typecheck|e2e|clippy|mypy|ruff\s+check)(?![\w/.-])/
 const REVIEW = /\bgit\b.*\b(diff|show|log|status|blame)\b|\bgh pr\b/
-const LOOK = /^\s*(cat|ls|head|tail|grep|rg|find|sed -n|wc|jq|tree|cd)\b/
+const LOOK = /^\s*(cat(?!\s*(?:>|<<))|ls|head|tail|grep|rg|find|sed -n|wc|jq|tree|cd|git ls-files|git grep)\b/
 
 /** Which companion a tool call belongs to; null leaves the stage as it is. */
 export function roleOf(tool: string, command: string): Role | null {
@@ -70,9 +72,15 @@ export function roleOf(tool: string, command: string): Role | null {
   if (/^mcp__(Claude_Browser|claude-in-chrome|Claude_Code_iOS_Simulator)__/.test(tool)) return 'testeur'
   if (tool === 'ReportFindings') return 'relecteur'
   if (tool !== 'Bash') return null
-  if (TESTS.test(command)) return 'testeur'
-  if (REVIEW.test(command)) return 'relecteur'
-  return LOOK.test(command) ? 'planificateur' : 'codeur'
+  // Where it runs, what a heredoc holds and what a commit says are not the command: none of them decides the unit.
+  const act = command
+    .replace(/(\b(?:cat|tee|git|node|python3?)\b[^\n]*<<-?\s*(["']?)(\w+)\2[^\n]*)\n(?:[^]*?\n)?[ \t]*\3(?!\w)/g, '$1')
+    .replace(/^(?:\s*cd\s+(?:"[^"]*"|'[^']*'|\\[^]|[^\s;&|"'\\])+\s*(?:&&|;|\n)\s*)+(?=\S)/, '')
+    .replace(/\bgit(?:\s+-C\s+(?:"[^"]*"|'[^']*'|\\[^]|[^\s;&|"'\\])+)+/g, 'git')
+    .replace(/\bgit(?:\s+-c\s+\S+)*\s+commit(?![\w-])(?:"(?:\\[^]|[^"\\])*"|'[^']*'|[^;&|\n"'])*/g, 'git commit')
+  if (TESTS.test(act) || CHECKERS.test(act.replace(/"(?:\\[^]|[^"\\])*"|'[^']*'/g, '""'))) return 'testeur'
+  if (REVIEW.test(act)) return 'relecteur'
+  return LOOK.test(act) ? 'planificateur' : 'codeur'
 }
 
 /** The role of a session /iron-core-relais starts, read from its title: « 2/4 Codeur : … ». */

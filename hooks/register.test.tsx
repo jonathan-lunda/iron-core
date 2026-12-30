@@ -148,3 +148,56 @@ test('un contrôle raté reste signalé à la fin du tour', async ($, on) => {
   await end()
   expect(await says($, /AEGIS : INTÉGRITÉ CERTIFIÉE/)).toBe(true)
 })
+
+test('une commande allume la bonne unité', async ($, on) => {
+  engine(on)
+  const lit = { AXIOM: /AXIOM : CALCUL/, VULKAN: /VULKAN : ALLOCATION/, AEGIS: /AEGIS : SCAN/, 'NULL-X': /NULL-X : ISOLATION/ }
+  const cases: [string, keyof typeof lit][] = [
+    // A leading cd only says where: the command after it decides.
+    ['cd /Users/dev/boutique && pnpm build', 'VULKAN'],
+    ['cd "/Users/dev/ma boutique"; pnpm add zod', 'VULKAN'],
+    ['cd app && ls -la', 'AXIOM'],
+    ['cd app && git diff', 'NULL-X'],
+    ['cd app', 'AXIOM'],
+    // A commit message is prose, not a command.
+    ['git commit -m "fix: tests du panier"', 'VULKAN'],
+    ["cd app && git commit -am 'git log plus lisible'", 'VULKAN'],
+    ['git commit -m "dit \\"test\\" deux fois"', 'VULKAN'],
+    ['git commit -m "fix: panier" -m "ajoute des tests"', 'VULKAN'],
+    ['git commit -m "fix: panier" && npm test', 'AEGIS'],
+    // Checks, whatever their name.
+    ['pnpm typecheck', 'AEGIS'],
+    ['cd app && pnpm e2e', 'AEGIS'],
+    ['cargo clippy --all-targets 2>&1 | tail -n 200', 'AEGIS'],
+    ['uv run mypy src', 'AEGIS'],
+    ['uv run ruff check .', 'AEGIS'],
+    ['cat e2e/panier.ts', 'AXIOM'],
+    ['pnpm --filter web typecheck', 'AEGIS'],
+    ['.venv/bin/mypy src', 'AEGIS'],
+    // The same words as a file, a search or a package are not a check.
+    ['cat docs/typecheck.md', 'AXIOM'],
+    ['grep -rn e2e src', 'AXIOM'],
+    ['grep -rnE "ruff|mypy" pyproject.toml', 'AXIOM'],
+    ['mkdir e2e', 'VULKAN'],
+    ["cat > notes.md <<'EOF'\nlance les tests\nEOF", 'VULKAN'],
+    ['uv add mypy', 'VULKAN'],
+    // Only the commit loses its text, whatever the way it is given.
+    ['git commit -m "fix" && grep -m "test" journal.txt', 'AEGIS'],
+    ['git commit -m tests', 'VULKAN'],
+    ["git commit -F - <<'EOF'\nfix: tests du panier\nEOF", 'VULKAN'],
+    ["python3 - <<'E'\nprint('git log')\nE\nnpm test", 'AEGIS'],
+    ["python3 - <<'E'\nprint('git log')\nE", 'VULKAN'],
+    // Every leading cd goes, and the folder git works in is no hint.
+    ['cd api && cd src && pnpm build', 'VULKAN'],
+    ['cd mon\\ projet && pnpm build', 'VULKAN'],
+    ['cd app\npnpm build', 'VULKAN'],
+    ['git -C tests diff', 'NULL-X'],
+    ['cd app && git ls-files | grep auth', 'AXIOM'],
+  ]
+  for (const [command, unit] of cases) {
+    // Another unit first, so that a command which lights nothing cannot pass.
+    await $.tool.call(unit === 'NULL-X' ? { tool: 'Write', file_path: '/a', content: 'b' } : { tool: 'Edit', file_path: '/a', old_string: 'a', new_string: 'b' })
+    await $.tool.call({ tool: 'Bash', command })
+    expect([command, await says($, lit[unit])]).toEqual([command, true])
+  }
+})
