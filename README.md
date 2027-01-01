@@ -26,3 +26,5 @@ claude plugin install iron-core --marketplace jonathan-lunda/iron-core
 ```
 
 In the desktop app: click + next to the input area, then Plugins, Add marketplace with `jonathan-lunda/iron-core`, then Add plugin.
+
+Released under the [MIT License](LICENSE).
